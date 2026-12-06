@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRIS MIND</title>
+
+<style>
+:root {
+  --primary:#6859ce;
+  --secondary:#9285ed;
+  --bg:#f5f6fc;
+  --text:#29283e;
+  --muted:#77778b;
+  --border:#e9e8f2;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Arial,"Noto Sans Thai",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  position:sticky;top:0;z-index:10;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;
+  padding:17px 6%;
+  background:white;border-bottom:1px solid var(--border);
+}
+.logo{font-size:23px;font-weight:800;color:var(--primary)}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{
+  text-decoration:none;color:var(--muted);
+  font-size:13px;font-weight:bold;
+}
+nav a:hover{color:var(--primary)}
+main{max-width:1100px;margin:auto;padding:28px 18px}
+.hero{
+  padding:40px;border-radius:22px;color:white;
+  background:linear-gradient(120deg,#6254c6,#a195ed);
+  margin-bottom:25px;
+}
+.hero h1{font-size:38px;margin:0 0 12px}
+.hero p{line-height:1.8;max-width:700px}
+section{
+  background:white;padding:25px;
+  border-radius:18px;margin:22px 0;
+  box-shadow:0 5px 22px #25234a0b;
+}
+h2{color:var(--primary);margin-top:0}
+p{line-height:1.7}
+.small{font-size:13px;color:var(--muted)}
+button{
+  border:0;border-radius:10px;padding:12px 18px;
+  background:var(--primary);color:white;
+  cursor:pointer;font-weight:bold;margin:5px 3px;
+}
+button.secondary{background:#eeecff;color:var(--primary)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;
+}
+.stat{
+  background:#f5f3ff;padding:18px;border-radius:14px;
+}
+.stat strong{
+  display:block;font-size:25px;color:var(--primary);
+  margin-top:8px;
+}
+video{
+  display:block;width:100%;max-width:480px;
+  background:#191927;border-radius:14px;margin:15px 0;
+}
+canvas.chart{
+  width:100%;height:230px;
+  border:1px solid var(--border);
+  border-radius:12px;margin-top:12px;
+}
+.task-word{
+  font-size:40px;font-weight:800;text-align:center;
+  padding:35px;margin:15px 0;
+  background:#f7f7fb;border-radius:14px;
+  min-height:120px;
+}
+.color-buttons{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+}
+.question{
+  padding:17px 0;border-bottom:1px solid var(--border);
+}
+.question label{
+  display:inline-block;margin:10px 13px 0 0;
+  font-size:14px;
+}
+input[type=radio]{accent-color:var(--primary)}
+.result-card{
+  padding:22px;border-radius:16px;
+  background:#f5f3ff;margin-top:20px;
+}
+.level{
+  font-size:25px;font-weight:800;margin:8px 0;
+}
+.level-one{color:#25845d}
+.level-two{color:#a36a13}
+.level-three{color:#bd4b55}
+.recommend{
+  background:#fff6e9;border:1px solid #ffe1b8;
+  padding:18px;border-radius:14px;margin-top:16px;
+}
+.recommend a{color:#875000;font-weight:bold}
+.hidden{display:none!important}
+footer{
+  text-align:center;padding:30px;
+  color:var(--muted);font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">IRIS MIND</div>
+  <nav>
+    <a href="#scan">SCAN</a>
+    <a href="#stroop">STROOP</a>
+    <a href="#analysis">ANALYSIS</a>
+    <a href="#assessment">ASSESSMENT</a>
+    <a href="#dashboard">DASHBOARD</a>
+  </nav>
+</header>
+
+<main>
+
+<div class="hero">
+  <h1>IRIS MIND</h1>
+  <p>
+    See the Response, Understand the Mind.
+    แพลตฟอร์มต้นแบบที่ผสานการศึกษาการตอบสนองทางตา
+    การทดลองทางอารมณ์ และการสำรวจสุขภาวะทางใจ
+    เพื่อส่งเสริมการตระหนักรู้และเข้าใจตนเอง
+  </p>
+  <button onclick="location.href='#scan'">เริ่มต้นใช้งาน</button>
+</div>
+
+<!-- PUPIL SCANNING -->
+<section id="scan">
+  <h2>01. Pupil Scanning</h2>
+  <p>เปิดกล้องเพื่อบันทึกภาพและสำรวจการเปลี่ยนแปลงของค่าความเข้มในบริเวณภาพที่กำหนด</p>
+
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="cameraCanvas" class="hidden"></canvas>
+
+  <p id="cameraStatus" class="small">สถานะ: ยังไม่ได้เปิดกล้อง</p>
+
+  <button onclick="startCamera()">เปิดกล้อง</button>
+  <button class="secondary" onclick="stopCamera()">ปิดกล้อง</button>
+  <button onclick="startScan()">เริ่มบันทึก</button>
+  <button class="secondary" onclick="stopScan()">หยุดบันทึก</button>
+
+  <div class="grid">
+    <div class="stat">
+      <span class="small">จำนวนตัวอย่าง</span>
+      <strong id="sampleCount">0</strong>
+    </div>
+    <div class="stat">
+      <span class="small">สัดส่วนพิกเซลมืดในบริเวณภาพ</span>
+      <strong id="latestValue">-</strong>
+    </div>
+  </div>
+
+  <p class="small">
+    ข้อจำกัด: โค้ดนี้วิเคราะห์ความเข้มของพิกเซลในบริเวณกลางภาพ
+    ยังไม่ใช่การตรวจจับรูม่านตาโดยตรงหรือการวัดเส้นผ่านศูนย์กลางรูม่านตา
+    ค่าที่ได้ขึ้นกับแสงและตำแหน่งกล้อง
+  </p>
+</section>
+
+<!-- EMOTIONAL STROOP -->
+<section id="stroop">
+  <h2>02. Emotional Stroop Task</h2>
+  <p>
+    อ่านคำที่ปรากฏ แล้วเลือกสีของตัวอักษรให้ถูกต้อง
+    ระบบบันทึกเวลาตอบสนองและความถูกต้อง
+  </p>
+
+  <div class="stat">
+    <span class="small">ความคืบหน้าการทดลอง</span>
+    <strong id="trialNumber">0 / 10</strong>
+  </div>
+
+  <div class="task-word" id="wordDisplay">กดเริ่มการทดลอง</div>
+  <div class="color-buttons" id="colorButtons"></div>
+  <p id="taskFeedback" class="small"></p>
+
+  <button onclick="startTask()">เริ่มการทดลอง</button>
+  <button class="secondary" onclick="resetTask()">เริ่มใหม่</button>
+
+  <p class="small">
+    เวลาตอบสนองเป็นข้อมูลเชิงพฤติกรรม ไม่ใช่ตัวบ่งชี้เพื่อวินิจฉัยโรค
+  </p>
+</section>
+
+<!-- PUPIL ANALYSIS -->
+<section id="analysis">
+  <h2>03. Pupil Analysis</h2>
+  <p>กราฟแสดงค่าที่บันทึกจากการวิเคราะห์ภาพระหว่างเปิดกล้อง</p>
+
+  <canvas id="pupilChart" class="chart" width="900" height="250"></canvas>
+  <p id="analysisSummary" class="small">ยังไม่มีข้อมูล</p>
+
+  <button onclick="drawPupilChart()">อัปเดตกราฟ</button>
+</section>
+
+<!-- PSYCHOLOGICAL ASSESSMENT -->
+<section id="assessment">
+  <h2>04. Psychological Assessment</h2>
+
+  <p>
+    แบบสำรวจสุขภาวะทางใจในช่วง 2 สัปดาห์ที่ผ่านมา
+    เลือกคำตอบที่ตรงกับประสบการณ์ของคุณมากที่สุด
+  </p>
+
+  <p class="small">
+    แบบสำรวจ 5 ข้อนี้จัดทำขึ้นเพื่อใช้ในต้นแบบ IRIS MIND
+    ไม่ใช่แบบประเมินมาตรฐาน 2Q หรือ 9Q ของกรมสุขภาพจิต
+    และไม่สามารถใช้วินิจฉัยโรคซึมเศร้าได้
+  </p>
+
+  <form id="mentalForm">
+    <div id="questions"></div>
+    <button type="submit">ส่งแบบประเมิน</button>
+  </form>
+
+  <div id="assessmentResult" class="result-card hidden">
+    <h3>Assessment Result</h3>
+    <div id="resultLevel" class="level"></div>
+    <h3 id="resultTitle"></h3>
+    <p id="resultScore"></p>
+    <p id="resultExplanation"></p>
+
+    <div class="recommend">
+      <h3>Recommendation</h3>
+      <p id="recommendText"></p>
+      <hr>
+      <h3>สายด่วนสุขภาพจิต 1323</h3>
+      <p>
+        หากต้องการคำปรึกษาด้านสุขภาพจิต สามารถติดต่อสายด่วนสุขภาพจิต
+      </p>
+      <a href="tel:1323">โทร 1323</a>
+      <p class="small">
+        หากรู้สึกไม่ปลอดภัยหรือมีความกังวลเร่งด่วน
+        ควรบอกผู้ปกครองหรือผู้ใหญ่ที่ไว้ใจและขอความช่วยเหลือทันที
+      </p>
+    </div>
+
+    <p class="small">
+      ผลลัพธ์เป็นการจัดกลุ่มคำตอบของแบบสำรวจต้นแบบ
+      ไม่ใช่ระดับความเสี่ยงโรคซึมเศร้าหรือผลวินิจฉัยทางการแพทย์
+    </p>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <h2>05. Dashboard</h2>
+  <p>ภาพรวมข้อมูลจากการทดลองและแบบสำรวจ</p>
+
+  <div class="grid">
+    <div class="stat">
+      <span class="small">Pupil Samples</span>
+      <strong id="dashSamples">0</strong>
+    </div>
+    <div class="stat">
+      <span class="small">Stroop Trials</span>
+      <strong id="dashTrials">0</strong>
+    </div>
+    <div class="stat">
+      <span class="small">Average Reaction Time</span>
+      <strong id="dashReaction">-</strong>
+    </div>
+    <div class="stat">
+      <span class="small">Assessment Result</span>
+      <strong id="dashAssessment">ยังไม่ทำ</strong>
+    </div>
+  </div>
+
+  <h3>ผลการทดลอง</h3>
+  <p id="dashPupil" class="small">ยังไม่มีข้อมูล Pupil Scanning</p>
+  <p id="dashTask" class="small">ยังไม่มีข้อมูล Emotional Stroop</p>
+  <p id="dashMental" class="small">ยังไม่มีข้อมูลแบบสำรวจ</p>
+
+  <button onclick="updateDashboard()">อัปเดต Dashboard</button>
+  <button class="secondary" onclick="resetAll()">ล้างข้อมูลทั้งหมด</button>
+</section>
+
+</main>
+
+<footer>
+  IRIS MIND | See the Response, Understand the Mind
+  <p>ต้นแบบเพื่อการเรียนรู้และส่งเสริมการตระหนักรู้ด้านสุขภาพจิต</p>
+</footer>
+
+<script>
+
+/* SHARED DATA */
+
+let pupilData = [];
+let stroopData = [];
+let assessmentScore = null;
+let assessmentLevel = null;
+let cameraStream = null;
+let scanTimer = null;
+let taskStartTime = 0;
+let currentTrial = 0;
+let currentItem = null;
+let taskRunning = false;
+
+const video = document.getElementById("video");
+const cameraCanvas = document.getElementById("cameraCanvas");
+const cameraCtx = cameraCanvas.getContext("2d");
+
+
+/* 1. PUPIL SCANNING */
+
+async function startCamera(){
+  try{
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user"},
+      audio:false
+    });
+
+    video.srcObject = cameraStream;
+
+    document.getElementById("cameraStatus").textContent =
+      "สถานะ: เปิดกล้องแล้ว";
+
+  }catch(error){
+    document.getElementById("cameraStatus").textContent =
+      "ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบสิทธิ์การใช้งาน";
+  }
+}
+
+function stopCamera(){
+  stopScan();
+
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream = null;
+  }
+
+  video.srcObject = null;
+
+  document.getElementById("cameraStatus").textContent =
+    "สถานะ: ปิดกล้องแล้ว";
+}
+
+function startScan(){
+  if(!cameraStream){
+    alert("กรุณาเปิดกล้องก่อน");
+    return;
+  }
+
+  if(scanTimer) return;
+
+  scanTimer = setInterval(captureSample,500);
+}
+
+function stopScan(){
+  if(scanTimer){
+    clearInterval(scanTimer);
+    scanTimer = null;
+  }
+}
+
+function captureSample(){
+  if(video.readyState < 2) return;
+
+  const w=320;
+  const h=180;
+
+  cameraCanvas.width=w;
+  cameraCanvas.height=h;
+
+  cameraCtx.drawImage(video,0,0,w,h);
+
+  const image=cameraCtx.getImageData(0,0,w,h);
+  const pixels=image.data;
+
+  const x1=Math.floor(w*.3);
+  const x2=Math.floor(w*.7);
+  const y1=Math.floor(h*.2);
+  const y2=Math.floor(h*.8);
+
+  let dark=0;
+  let total=0;
+  let brightness=0;
+
+  for(let y=y1;y<y2;y+=2){
+    for(let x=x1;x<x2;x+=2){
+      const i=(y*w+x)*4;
+      const gray=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+
+      brightness+=gray;
+      if(gray<55) dark++;
+      total++;
+    }
+  }
+
+  const darkRatio=total ? dark/total*100 : 0;
+  const meanBrightness=total ? brightness/total : 0;
+
+  pupilData.push({
+    time:Date.now(),
+    darkRatio:Number(darkRatio.toFixed(2)),
+    brightness:Number(meanBrightness.toFixed(2))
+  });
+
+  document.getElementById("sampleCount").textContent=pupilData.length;
+  document.getElementById("latestValue").textContent=
+    darkRatio.toFixed(2)+"%";
+
+  updateDashboard();
+}
+
+
+/* 2. EMOTIONAL STROOP TASK */
+
+const trials=[
+  {word:"ความสุข",color:"red",emotion:"positive"},
+  {word:"โดดเดี่ยว",color:"blue",emotion:"negative"},
+  {word:"ความหวัง",color:"green",emotion:"positive"},
+  {word:"ว่างเปล่า",color:"purple",emotion:"negative"},
+  {word:"สดใส",color:"blue",emotion:"positive"},
+  {word:"กังวล",color:"red",emotion:"negative"},
+  {word:"กำลังใจ",color:"purple",emotion:"positive"},
+  {word:"เศร้า",color:"green",emotion:"negative"},
+  {word:"อบอุ่น",color:"red",emotion:"positive"},
+  {word:"เหนื่อยล้า",color:"blue",emotion:"negative"}
+];
+
+const colorMap={
+  red:"แดง",
+  blue:"น้ำเงิน",
+  green:"เขียว",
+  purple:"ม่วง"
+};
+
+function startTask(){
+  if(taskRunning) return;
+
+  stroopData=[];
+  currentTrial=0;
+  taskRunning=true;
+
+  nextTrial();
+}
+
+function nextTrial(){
+  if(currentTrial>=trials.length){
+    taskRunning=false;
+
+    document.getElementById("wordDisplay").textContent=
+      "เสร็จสิ้นการทดลอง";
+
+    document.getElementById("colorButtons").innerHTML="";
+    document.getElementById("taskFeedback").textContent=
+      "บันทึกผลการทดลองครบแล้ว";
+
+    updateDashboard();
+    return;
+  }
+
+  currentItem=trials[currentTrial];
+
+  document.getElementById("trialNumber").textContent=
+    (currentTrial+1)+" / "+trials.length;
+
+  const word=document.getElementById("wordDisplay");
+  word.textContent=currentItem.word;
+  word.style.color=currentItem.color;
+
+  const buttons=document.getElementById("colorButtons");
+  buttons.innerHTML="";
+
+  Object.keys(colorMap).forEach(color=>{
+    const btn=document.createElement("button");
+    btn.textContent=colorMap[color];
+    btn.style.background=color;
+    btn.onclick=()=>answerTask(color);
+    buttons.appendChild(btn);
+  });
+
+  taskStartTime=performance.now();
+}
+
+function answerTask(answer){
+  if(!taskRunning || !currentItem) return;
+
+  const reactionTime=Math.round(performance.now()-taskStartTime);
+  const correct=answer===currentItem.color;
+
+  stroopData.push({
+    word:currentItem.word,
+    emotion:currentItem.emotion,
+    reactionTime:reactionTime,
+    correct:correct
+  });
+
+  document.getElementById("taskFeedback").textContent=
+    correct ? "ตอบถูกต้อง" : "คำตอบยังไม่ถูกต้อง";
+
+  currentTrial++;
+
+  updateDashboard();
+
+  setTimeout(nextTrial,500);
+}
+
+function resetTask(){
+  taskRunning=false;
+  currentTrial=0;
+  stroopData=[];
+
+  document.getElementById("trialNumber").textContent="0 / 10";
+  document.getElementById("wordDisplay").textContent="กดเริ่มการทดลอง";
+  document.getElementById("colorButtons").innerHTML="";
+  document.getElementById("taskFeedback").textContent="";
+
+  updateDashboard();
+}
+
+
+/* 3. PUPIL ANALYSIS */
+
+function drawPupilChart(){
+  const canvas=document.getElementById("pupilChart");
+  const ctx=canvas.getContext("2d");
+
+  const w=canvas.width;
+  const h=canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="#e5e3f2";
+  ctx.lineWidth=1;
+
+  for(let i=0;i<5;i++){
+    const y=20+i*50;
+    ctx.beginPath();
+    ctx.moveTo(45,y);
+    ctx.lineTo(w-15,y);
+    ctx.stroke();
+  }
+
+  if(pupilData.length===0){
+    document.getElementById("analysisSummary").textContent=
+      "ยังไม่มีข้อมูล กรุณาเปิดกล้องและเริ่มบันทึก";
+    return;
+  }
+
+  const values=pupilData.map(d=>d.darkRatio);
+  const max=Math.max(5,...values);
+
+  ctx.strokeStyle="#6859ce";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+
+  values.forEach((v,i)=>{
+    const x=45+(i/Math.max(1,values.length-1))*(w-65);
+    const y=h-25-(v/max)*(h-50);
+
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+
+  ctx.stroke();
+
+  const avg=values.reduce((a,b)=>a+b,0)/values.length;
+
+  document.getElementById("analysisSummary").textContent=
+    "จำนวนตัวอย่าง "+values.length+
+    " | ค่าเฉลี่ยสัดส่วนพิกเซลมืด "+avg.toFixed(2)+"%";
+}
+
+
+/* 4. PSYCHOLOGICAL ASSESSMENT */
+
+const questions=[
+  "คุณรู้สึกเศร้า หดหู่ หรือหมดหวังหรือไม่",
+  "คุณรู้สึกสนใจหรือมีความสุขกับสิ่งต่าง ๆ ลดลงหรือไม่",
+  "คุณรู้สึกเหนื่อยล้าหรือไม่มีพลังในการทำกิจกรรมหรือไม่",
+  "คุณรู้สึกว่าการนอนหลับของคุณเปลี่ยนแปลงไปหรือไม่",
+  "คุณรู้สึกว่าความเครียดหรือความกังวลส่งผลต่อชีวิตประจำวันหรือไม่"
+];
+
+const questionArea=document.getElementById("questions");
+
+questions.forEach((question,index)=>{
+  const div=document.createElement("div");
+  div.className="question";
+
+  const title=document.createElement("p");
+  title.innerHTML="<strong>"+(index+1)+". "+question+"</strong>";
+  div.appendChild(title);
+
+  const options=[
+    ["0","ไม่เลย"],
+    ["1","บางครั้ง"],
+    ["2","บ่อยครั้ง"],
+    ["3","เกือบทุกวัน"]
+  ];
+
+  options.forEach(([value,label])=>{
+    const lab=document.createElement("label");
+    const radio=document.createElement("input");
+
+    radio.type="radio";
+    radio.name="q"+index;
+    radio.value=value;
+    radio.required=true;
+
+    lab.appendChild(radio);
+    lab.appendChild(document.createTextNode(" "+label));
+
+    div.appendChild(lab);
+  });
+
+  questionArea.appendChild(div);
+});
+
+
+document.getElementById("mentalForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  let total=0;
+
+  for(let i=0;i<questions.length;i++){
+    const selected=document.querySelector(
+      'input[name="q'+i+'"]:checked'
+    );
+
+    if(!selected) return;
+
+    total+=Number(selected.value);
+  }
+
+  assessmentScore=total;
+
+  let level;
+  let title;
+  let explanation;
+  let recommendation;
+  let levelClass;
+
+  if(total<=4){
+    level="ระดับ 1";
+    title="ควรติดตามสุขภาวะทางใจตามปกติ";
+    explanation=
+      "คำตอบที่เลือกสะท้อนว่ามีอาการตามรายการสำรวจไม่บ่อยนัก " +
+      "อย่างไรก็ตาม ควรดูแลสุขภาพใจอย่างต่อเนื่อง";
+    recommendation=
+      "รักษาสมดุลในการใช้ชีวิต พักผ่อนให้เพียงพอ " +
+      "และสังเกตความเปลี่ยนแปลงของอารมณ์";
+    levelClass="level-one";
+
+  }else if(total<=9){
+    level="ระดับ 2";
+    title="ควรใส่ใจสุขภาวะทางใจเพิ่มเติม";
+    explanation=
+      "คำตอบของคุณอาจสะท้อนว่ามีบางด้านที่กำลังรบกวนความรู้สึก " +
+      "ควรสังเกตอารมณ์และผลกระทบต่อชีวิตประจำวัน";
+    recommendation=
+      "ลองพูดคุยกับคนที่ไว้ใจ หากความรู้สึกเหล่านี้รบกวนชีวิต " +
+      "ควรปรึกษาครูแนะแนวหรือบุคลากรด้านสุขภาพจิต";
+    levelClass="level-two";
+
+  }else{
+    level="ระดับ 3";
+    title="ควรพูดคุยและขอคำปรึกษาเพิ่มเติม";
+    explanation=
+      "คำตอบของคุณสะท้อนว่ามีหลายด้านที่ควรได้รับความใส่ใจ " +
+      "ควรพูดคุยกับผู้ใหญ่ที่ไว้ใจหรือบุคลากรด้านสุขภาพจิต";
+    recommendation=
+      "แนะนำให้ขอคำปรึกษาจากผู้เชี่ยวชาญด้านสุขภาพจิต " +
+      "เพื่อทำความเข้าใจสิ่งที่กำลังเผชิญและรับความช่วยเหลือที่เหมาะสม";
+    levelClass="level-three";
+  }
+
+  assessmentLevel=level;
+
+  const result=document.getElementById("assessmentResult");
+  result.classList.remove("hidden");
+
+  const levelElement=document.getElementById("resultLevel");
+  levelElement.textContent=level;
+  levelElement.className="level "+levelClass;
+
+  document.getElementById("resultTitle").textContent=title;
+
+  document.getElementById("resultScore").textContent=
+    "คะแนนรวมจากแบบสำรวจ: "+total+" / 15 คะแนน";
+
+  document.getElementById("resultExplanation").textContent=
+    explanation;
+
+  document.getElementById("recommendText").textContent=
+    recommendation;
+
+  result.scrollIntoView({behavior:"smooth"});
+
+  updateDashboard();
+});
+
+
+/* 5. DASHBOARD */
+
+function updateDashboard(){
+  document.getElementById("dashSamples").textContent=
+    pupilData.length;
+
+  document.getElementById("dashTrials").textContent=
+    stroopData.length;
+
+  if(stroopData.length){
+    const avg=stroopData.reduce(
+      (sum,d)=>sum+d.reactionTime,0
+    )/stroopData.length;
+
+    document.getElementById("dashReaction").textContent=
+      Math.round(avg)+" ms";
+
+    const correct=stroopData.filter(d=>d.correct).length;
+
+    document.getElementById("dashTask").textContent=
+      "ตอบถูก "+correct+" จาก "+stroopData.length+" ข้อ";
+
+  }else{
+    document.getElementById("dashReaction").textContent="-";
+    document.getElementById("dashTask").textContent=
+      "ยังไม่มีข้อมูล Emotional Stroop";
+  }
+
+  document.getElementById("dashAssessment").textContent=
+    assessmentLevel || "ยังไม่ทำ";
+
+  document.getElementById("dashPupil").textContent=
+    pupilData.length
+    ? "มีข้อมูลภาพที่บันทึกได้ "+pupilData.length+" ตัวอย่าง"
+    : "ยังไม่มีข้อมูล Pupil Scanning";
+
+  document.getElementById("dashMental").textContent=
+    assessmentScore===null
+    ? "ยังไม่มีข้อมูลแบบสำรวจ"
+    : "ส่งแบบสำรวจแล้ว "+assessmentScore+
+      "/15 คะแนน ("+assessmentLevel+")";
+
+  drawPupilChart();
+}
+
+
+/* RESET ALL DATA */
+
+function resetAll(){
+  if(!confirm("ต้องการล้างข้อมูลการทดลองทั้งหมดหรือไม่?")) return;
+
+  stopScan();
+
+  pupilData=[];
+  stroopData=[];
+  assessmentScore=null;
+  assessmentLevel=null;
+
+  resetTask();
+
+  document.getElementById("mentalForm").reset();
+
+  document.getElementById("assessmentResult")
+    .classList.add("hidden");
+
+  document.getElementById("sampleCount").textContent="0";
+  document.getElementById("latestValue").textContent="-";
+
+  updateDashboard();
+}
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
